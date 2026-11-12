@@ -368,13 +368,13 @@ namespace UnLuaDefaultParamCollectorUbtPlugin
                 }
                 else
                 {
-                    GeneratedContentBuilder.AppendFormat("PC->Parameters.Add(TEXT(\"{0}\"), new FTextParamValue(FText::FromString(TEXT(\"{1}\"))));\r\n", property.SourceName, valueStr);
+                    GeneratedContentBuilder.AppendFormat("PC->Parameters.Add(TEXT(\"{0}\"), new FTextParamValue(FText::FromString(TEXT(\"{1}\"))));\r\n", property.SourceName, EscapeCppStringLiteral(valueStr));
                 }
             }
             else if (property is UhtStrProperty)
             {
                 PreAddProperty(classObj, function);
-                GeneratedContentBuilder.AppendFormat("PC->Parameters.Add(TEXT(\"{0}\"), new FStringParamValue(TEXT(\"{1}\")));\r\n", property.SourceName, valueStr);
+                GeneratedContentBuilder.AppendFormat("PC->Parameters.Add(TEXT(\"{0}\"), new FStringParamValue(TEXT(\"{1}\")));\r\n", property.SourceName, EscapeCppStringLiteral(valueStr));
             }
             else if (property is UhtArrayProperty)
             {
@@ -417,6 +417,20 @@ namespace UnLuaDefaultParamCollectorUbtPlugin
             }
             value = tempValue ?? string.Empty;
             return hasValue;
+        }
+
+        /// <summary>
+        /// 将UE元数据中的字符串转义为单个C++字符串字面量。
+        /// UE5.9会把包含换行的注释作为字符串默认值导出，若不转义会生成非法C++代码。
+        /// </summary>
+        private static string EscapeCppStringLiteral(string value)
+        {
+            return value
+                .Replace("\\", "\\\\")
+                .Replace("\"", "\\\"")
+                .Replace("\r", "\\r")
+                .Replace("\n", "\\n")
+                .Replace("\t", "\\t");
         }
 
         private void ParseModule(string moduleName, UHTModuleType moduleType, string IncludeBase)
