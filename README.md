@@ -6,11 +6,20 @@
 
 # Fork
 本仓库fork from Tencent/UnLua(https://github.com/Tencent/UnLua/pulls)      
-于2026年9月3日对源仓库master分支fork并进行修改，使适配ue5.8。内容在5.8breach中
+于2026年9月3日对源仓库master分支fork并完成UE5.8适配，于2026年11月13日继续完成UE5.9适配。
 
-源插件基于 UnLua 2.3.6，直接用于 UE 5.8 时 UBT/编译会报错，导致项目 Development Editor 无法启动。Tag UE5.8_V1.0 完成 UE5.8 适配，Build.bat KB5p8Editor Win64 Development 验证通过。
+兼容分支与Release：
+- `UE5.8`分支对应`UE5.8_v1.0`Release，保留UE5.8适配代码。
+- `UE5.9`分支对应`UE5.9_v1.0`Release，包含UE5.8适配及UE5.9兼容修改。
+- `master`默认包含最新UE5.9适配，避免使用者遗漏分支切换。
 
-特别备注：本项目由Deepseek flash参与生成修改，使用暂未发现问题
+源插件基于UnLua 2.3.6。将其直接用于较新引擎时会出现UBT、UHT或C++编译错误，导致Development Editor无法构建或启动。
+
+特别备注：本项目由Deepseek flash参与生成修改，使用暂未发现问题。
+
+## UE5.8适配
+
+Build.bat KB5p8Editor Win64 Development验证通过。
 
 主要修改：
 - 把 Lua 内部类型 TString 重命名为LuaTString，避免与 UE5.8 Core 新增的 TString 模板别名冲突；仅为内部改名，不影响数据结构布局与 ABI。
@@ -26,6 +35,18 @@
 * UnLuaBase.cpp / UnLuaConsoleCommands.cpp：适配 UE5.8 新增的编译期格式串校验；
 * FunctionDesc.cpp：ProcessMulticastDelegate 已废弃，改调 ProcessDelegate。
 - UnLuaExtensions（3 个 Build.cs）：更新为 UE5.5/5.6+ 的告警设置 API；LuaProtobuf / LuaRapidjson 改用 NoPCHs（避免共享 PCH 引入的告警/类型冲突，LuaRapidjson 同时关闭 shadow 告警以规避 C4459）。
+
+## UE5.9适配
+
+在UE5.8适配代码基础上补充以下修改：
+
+- UnLuaDefaultParamCollectorUbtPlugin：转义UE5.9元数据中的换行、引号和反斜杠，避免包含多行注释的字符串默认值生成非法C++代码。
+- LuaLib_Object.cpp：为FSoftObjectPtr::LoadSynchronous增加无参包装，适配UE5.9新增的LoadFlags参数，同时保持Lua侧原有调用方式。
+- UnLuaDebugBase.cpp：将Lua整数和UInt64输出格式改为对应的64位格式串，适配UE5.9更严格的编译期格式串校验。
+
+验证结果：
+- Advancedsession5p9Editor Win64 Development构建通过。
+- UnLua自动化烟雾测试`Advancedsession5p9.UnLua.UE59Smoke`通过，覆盖Lua环境、UObject加载、RapidJSON、Protobuf、LuaSocket和软对象加载。
 
 
 # 概述

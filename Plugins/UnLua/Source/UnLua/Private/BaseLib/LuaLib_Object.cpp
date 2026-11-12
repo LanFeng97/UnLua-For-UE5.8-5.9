@@ -309,6 +309,15 @@ static int32 FSoftObjectPtr_ToString(lua_State* L)
     return 1;
 }
 
+/**
+ * UE5.9给FSoftObjectPtr::LoadSynchronous增加了带默认值的LoadFlags参数。
+ * 通过无参包装函数保持Lua侧原有的无参调用方式。
+ */
+static UObject* FSoftObjectPtr_LoadSynchronous(const FSoftObjectPtr& SoftObjectPtr)
+{
+    return SoftObjectPtr.LoadSynchronous();
+}
+
 static const luaL_Reg FSoftObjectPtrLib[] =
 {
     {"__tostring", FSoftObjectPtr_ToString},
@@ -324,7 +333,7 @@ BEGIN_EXPORT_CLASS(FSoftObjectPtr, const UObject*)
     ADD_FUNCTION_EX("GetAssetName", FString, GetAssetName)
     ADD_FUNCTION_EX("GetLongPackageName", FString, GetLongPackageName)
     ADD_CONST_FUNCTION_EX("Get", UObject*, Get)
-    ADD_CONST_FUNCTION_EX("LoadSynchronous", UObject*, LoadSynchronous)
+    ADD_EXTERNAL_FUNCTION_EX("LoadSynchronous", UObject*, FSoftObjectPtr_LoadSynchronous, const FSoftObjectPtr&)
     ADD_LIB(FSoftObjectPtrLib)
 END_EXPORT_CLASS()
 
