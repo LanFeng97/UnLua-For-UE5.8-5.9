@@ -20,7 +20,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-BEGIN_DEFINE_SPEC(FLuaDeadLoopCheckSpec, "UnLua.Settings", EAutomationTestFlags::ProductFilter | EAutomationTestFlags::ApplicationContextMask)
+BEGIN_DEFINE_SPEC(FLuaDeadLoopCheckSpec, "UnLua.Settings", EAutomationTestFlags::ProductFilter | EAutomationTestFlags_ApplicationContextMask)
 
     virtual bool SuppressLogWarnings() override
     {
@@ -33,29 +33,24 @@ void FLuaDeadLoopCheckSpec::Define()
 {
     Describe(TEXT("DeadLoopCheck"), [this]()
     {
-        AfterEach(EAsyncExecution::TaskGraphMainThread, [this]()
-        {
-            auto& Settings = *GetMutableDefault<UUnLuaSettings>();
-            Settings.DeadLoopCheck = 0;
-        });
-
         It(TEXT("设置防止无限循环的超时时间"), EAsyncExecution::TaskGraphMainThread, [this]()
         {
             auto& Settings = *GetMutableDefault<UUnLuaSettings>();
-            Settings.DeadLoopCheck = 1;
+            TGuardValue<int32> RestoreTimeout(Settings.DeadLoopCheck, 1);
 
             UnLua::Startup();
 
             const auto Env = IUnLuaModule::Get().GetEnv();
             AddExpectedError(TEXT("timeout"), EAutomationExpectedErrorFlags::Contains);
             const auto Chunk = R"(
-                local count = 0
-                while true do
-                    count = count + 1
-                end
+                -- Bound the test itself if the timeout hook stops working.
+                local deadline = os.clock() + 5
+                while os.clock() < deadline do end
             )";
-            Env->DoString(Chunk);
+            TestFalse(TEXT("Execution was interrupted"), Env->DoString(Chunk));
+            TestTrue(TEXT("Lua remains usable after interruption"), Env->DoString("return 42"));
 
+            TestTrue(TEXT("Timeout hook removed"), lua_gethook(Env->GetMainState()) == nullptr);
             UnLua::Shutdown();
         });
     });

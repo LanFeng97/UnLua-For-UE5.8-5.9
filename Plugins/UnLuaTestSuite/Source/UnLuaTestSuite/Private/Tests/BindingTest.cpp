@@ -31,7 +31,7 @@ static void Run(TFunction<void(lua_State*, UWorld*)> Test)
     const FURL URL;
     World->InitializeActorsForPlay(URL);
     World->BeginPlay();
-    World->bBegunPlay = true;
+    World->SetBegunPlay(true);
 
     UnLua::PushUObject(L, World);
     lua_setglobal(L, "World");
@@ -40,6 +40,7 @@ static void Run(TFunction<void(lua_State*, UWorld*)> Test)
     Test(L, World);
 
     // TearDown
+    World->EndPlay(EEndPlayReason::EndPlayInEditor);
     GEngine->DestroyWorldContext(World);
     World->DestroyWorld(false);
     UnLua::Shutdown();
@@ -67,7 +68,8 @@ bool FUnLuaTest_StaticBinding::RunTest(const FString& Parameters)
         UnLua::RunChunk(L, Chunk2);
 
         const auto Error = lua_tostring(L, -1);
-        TEST_EQUAL(Error, "");
+        if (TestNotNull(TEXT("Lua result"), Error))
+            TEST_EQUAL(UTF8_TO_TCHAR(Error), TEXT(""));
     });
 
     return true;
@@ -95,7 +97,8 @@ bool FUnLuaTest_DynamicBinding::RunTest(const FString& Parameters)
         UnLua::RunChunk(L, Chunk2);
 
         const auto Error = lua_tostring(L, -1);
-        TEST_EQUAL(Error, "");
+        if (TestNotNull(TEXT("Lua result"), Error))
+            TEST_EQUAL(UTF8_TO_TCHAR(Error), TEXT(""));
     });
     return true;
 }
@@ -123,7 +126,8 @@ bool FUnLuaTest_ConflictedBinding::RunTest(const FString& Parameters)
         UnLua::RunChunk(L, Chunk2);
 
         const auto Error = lua_tostring(L, -1);
-        TEST_EQUAL(Error, "");
+        if (TestNotNull(TEXT("Lua result"), Error))
+            TEST_EQUAL(UTF8_TO_TCHAR(Error), TEXT(""));
     });
     return true;
 }
@@ -148,7 +152,8 @@ bool FUnLuaTest_MultipleBinding::RunTest(const FString& Parameters)
         UnLua::RunChunk(L, Chunk2);
 
         const auto Error = lua_tostring(L, -1);
-        TEST_EQUAL(Error, "");
+        if (TestNotNull(TEXT("Lua result"), Error))
+            TEST_EQUAL(UTF8_TO_TCHAR(Error), TEXT(""));
     });
 
     return true;
@@ -170,7 +175,7 @@ bool FUnLuaTest_Overridden::RunTest(const FString& Parameters)
         World->Tick(LEVELTICK_All, SMALL_NUMBER);
 
         const auto Actual = lua_tostring(L, -1);
-        TEST_EQUAL(Actual, "BP ABC Lua");
+        TEST_EQUAL(UTF8_TO_TCHAR(Actual), TEXT("BP ABC Lua"));
     });
 
     return true;

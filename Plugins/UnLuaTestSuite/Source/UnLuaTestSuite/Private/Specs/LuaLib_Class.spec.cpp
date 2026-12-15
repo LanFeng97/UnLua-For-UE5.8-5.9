@@ -20,7 +20,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-BEGIN_DEFINE_SPEC(FUnLuaLibClassSpec, "UnLua.API.UClass", EAutomationTestFlags::ProductFilter | EAutomationTestFlags::ApplicationContextMask)
+BEGIN_DEFINE_SPEC(FUnLuaLibClassSpec, "UnLua.API.UClass", EAutomationTestFlags::ProductFilter | EAutomationTestFlags_ApplicationContextMask)
     lua_State* L;
 END_DEFINE_SPEC(FUnLuaLibClassSpec)
 
@@ -64,7 +64,7 @@ void FUnLuaLibClassSpec::Define()
             local GameModeClass = UE.UClass.Load('/Game/Core/Blueprints/BP_Game.BP_Game_C')\
             return GameModeClass:GetDefaultObject()";
             UnLua::RunChunk(L, Chunk);
-            const UObject* Actual = static_cast<UObject*>(UnLua::GetPointer(L, -1));
+            const UObject* Actual = UnLua::GetUObject(L, -1);
             TEST_EQUAL(Actual, Expected);
         });
     });
