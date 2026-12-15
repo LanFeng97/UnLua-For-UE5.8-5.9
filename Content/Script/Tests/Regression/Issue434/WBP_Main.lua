@@ -6,6 +6,8 @@ function M:Construct()
         local Entry = self.DynamicEntryBox_List:BP_CreateEntry()
         Entry:InitState(self, ("Result" .. i))
     end
+    -- NullRHI may never paint the widget. Exercise all three subscribers on construction too.
+    M.Tick(self)
 end
 
 function M:Tick()

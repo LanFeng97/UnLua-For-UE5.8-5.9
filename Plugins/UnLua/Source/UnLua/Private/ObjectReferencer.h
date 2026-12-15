@@ -58,7 +58,12 @@ namespace UnLua
         }
 
     private:
+#if ENGINE_MAJOR_VERSION >= 5
+        // Incremental reachability needs the write barrier when Lua acquires a reference.
+        TSet<TObjectPtr<UObject>> ReferencedObjects;
+#else
         TSet<UObject*> ReferencedObjects;
+#endif
         FString Name = TEXT("FObjectReferencer");
     };
 }

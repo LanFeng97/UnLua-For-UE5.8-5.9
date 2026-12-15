@@ -13,6 +13,7 @@
 // See the License for the specific language governing permissions and limitations under the License.
 
 #include "TestCommands.h"
+#include "Tests/AutomationCommon.h"
 #include "UnLuaTestCommon.h"
 #include "Misc/AutomationTest.h"
 
@@ -28,18 +29,23 @@ BEGIN_TESTSUITE(FIssue295Test, TEXT("UnLua.Regression.Issue295 动态绑定的UM
         ADD_LATENT_AUTOMATION_COMMAND(FOpenMapLatentCommand(MapName1))
         ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this] {
             const auto L = UnLua::GetState();
-            UnLua::PushUObject(L, GWorld);
+            UnLua::PushUObject(L, AutomationCommon::GetAnyGameWorld());
             lua_setglobal(L, "GWorld");
 
             const char* Chunk = R"(
             local UMGClass = UE.UClass.Load('/UnLuaTestSuite/Tests/Regression/Issue295/UnLuaTestUMG_Issue295.UnLuaTestUMG_Issue295_C') 
             local Outer = GWorld
+            local Player = assert(UE.UGameplayStatics.GetPlayerController(GWorld, 0))
             
             local UMG1 = NewObject(UMGClass, Outer, 'UMG1', 'Tests.Regression.Issue295.TestUMG')
+            UMG1:SetOwningPlayer(Player)
             UMG1:AddToViewport()
+            assert(UMG1:IsInViewport())
             
             local UMG2 = NewObject(UMGClass, Outer, 'UMG2', 'Tests.Regression.Issue295.TestUMG')
+            UMG2:SetOwningPlayer(Player)
             UMG2:AddToViewport()
+            assert(UMG2:IsInViewport())
             )";
             UnLua::RunChunk(L, Chunk);
 
@@ -50,18 +56,23 @@ BEGIN_TESTSUITE(FIssue295Test, TEXT("UnLua.Regression.Issue295 动态绑定的UM
         ADD_LATENT_AUTOMATION_COMMAND(FOpenMapLatentCommand(MapName2))
         ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this] {
             const auto L = UnLua::GetState();
-            UnLua::PushUObject(L, GWorld);
+            UnLua::PushUObject(L, AutomationCommon::GetAnyGameWorld());
             lua_setglobal(L, "GWorld");
 
             const char* Chunk = R"(
             local UMGClass = UE.UClass.Load('/UnLuaTestSuite/Tests/Regression/Issue295/UnLuaTestUMG_Issue295.UnLuaTestUMG_Issue295_C') 
             local Outer = GWorld
+            local Player = assert(UE.UGameplayStatics.GetPlayerController(GWorld, 0))
             
             local UMG1 = NewObject(UMGClass, Outer, 'UMG1', 'Tests.Regression.Issue295.TestUMG')
+            UMG1:SetOwningPlayer(Player)
             UMG1:AddToViewport()
+            assert(UMG1:IsInViewport())
             
             local UMG2 = NewObject(UMGClass, Outer, 'UMG2', 'Tests.Regression.Issue295.TestUMG')
+            UMG2:SetOwningPlayer(Player)
             UMG2:AddToViewport()
+            assert(UMG2:IsInViewport())
             )";
             UnLua::RunChunk(L, Chunk);
             return true;

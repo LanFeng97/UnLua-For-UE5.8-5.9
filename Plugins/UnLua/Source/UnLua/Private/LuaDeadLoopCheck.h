@@ -15,9 +15,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "HAL/Runnable.h"
 #include "lua.hpp"
-#include <atomic>
 
 namespace UnLua
 {
@@ -35,43 +33,18 @@ namespace UnLua
 
             ~FGuard();
 
-            void SetTimeout();
-
         private:
-            static void OnLuaLineEvent(lua_State* L, lua_Debug* ar);
+            static void CheckTimeout(lua_State* L, lua_Debug* ar);
 
             FDeadLoopCheck* Owner;
         };
 
-        class FRunner final : public FRunnable
-        {
-        public:
-            explicit FRunner();
-
-            virtual uint32 Run() override;
-
-            virtual void Stop() override;
-
-            virtual void Exit() override;
-
-            void GuardEnter(FGuard* Guard);
-
-            void GuardLeave();
-
-        private:
-            FThreadSafeBool bRunning;
-            FRunnableThread* Thread;
-            FThreadSafeCounter GuardCounter;
-            FThreadSafeCounter TimeoutCounter;
-            std::atomic<FGuard*> TimeoutGuard;
-        };
-        
         explicit FDeadLoopCheck(FLuaEnv* Env);
 
         TUniquePtr<FGuard> MakeGuard();
 
     private:
-        FRunner* Runner;
         FLuaEnv* Env;
+        double Deadline = 0.0;
     };
 }

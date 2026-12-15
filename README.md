@@ -4,6 +4,22 @@
 [![release](https://img.shields.io/github/v/release/Tencent/UnLua)](https://github.com/Tencent/UnLua/releases)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/Tencent/UnLua/pulls)
 
+## TPSProject 运行验证
+
+本分支的示例工程关联 UE 5.8。修改后的代码在 Win64 Development 下验证，使用对应分支的源码即可复测。旧版 Release 不包含本次修复。
+
+在仓库根目录打开 PowerShell，把 `$UE` 改为本机引擎安装目录。
+
+~~~powershell
+$UE = 'D:\Epic Games\UE_5.8'
+$Project = (Resolve-Path .\TPSProject.uproject).Path
+& "$UE\Engine\Build\BatchFiles\Build.bat" TPSProjectEditor Win64 Development "-Project=$Project" -WaitMutex
+if ($LASTEXITCODE) { throw "TPSProjectEditor build failed" }
+& "$UE\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" $Project -unattended -nullrhi -nosound '-ExecCmds=Automation RunTests UnLua.; Quit' '-TestExit=Automation Test Queue Empty' "-ReportExportPath=$PWD\Saved\UnLuaReport"
+~~~
+
+检查 `Saved/UnLuaReport/index.json` 中的 `failed` 和 `notRun`，二者应为 0。`UnLua.TPSProject` 组覆盖 Lua 扩展、软对象加载和跨 GC 持有及释放对象。`UnLua.API.Binding` 组验证 Lua 生成的蓝图 Actor 能收到 `ReceiveTick` 和销毁回调。
+
 # 概述
 **UnLua**是适用于UE的一个高度优化的**Lua脚本解决方案**。它遵循UE的编程模式，功能丰富且易于学习，UE程序员可以零学习成本使用。
 
