@@ -1,5 +1,18 @@
 ![LOGO](./Docs/Images/UnLua.png)
 
+## [Plugin downloads · v1.1.0](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/releases/tag/v1.1.0)
+
+**Choose one ZIP for your project's engine version.** Both source packages include UnLua, LuaProtobuf, LuaRapidjson and LuaSocket.
+
+| Project version | Plugin source package | Sample project branch |
+| --- | --- | --- |
+| **UE 5.8.x** | [UE5.8-UnLua-Plugins-v1.1.0-Source.zip](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/releases/download/v1.1.0/UE5.8-UnLua-Plugins-v1.1.0-Source.zip) | [`UE5.8`](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/tree/UE5.8) |
+| **UE 5.9.x** | [UE5.9-UnLua-Plugins-v1.1.0-Source.zip](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/releases/download/v1.1.0/UE5.9-UnLua-Plugins-v1.1.0-Source.zip) | [`UE5.9`](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/tree/UE5.9) |
+
+Copy the folders inside the archive's `Plugins` directory into your project's `Plugins` directory. Build the Development Editor target with the matching UE version and a C++ toolchain.
+
+GitHub's automatic “Source code” archives contain the full `master` snapshot for UE 5.9. Use the links above for the plugins.
+
 # Overview
 **UnLua** is a **feature-rich**, **easy-learning** and **highly optimized** scripting solution for UE. UnLua follows the programming pattern of UE. UE programmers can use it at zero learning cost.
 

@@ -1,17 +1,25 @@
 ![LOGO](./Docs/Images/UnLua.png)
 
 [![license](https://img.shields.io/badge/license-MIT-blue)](https://github.com/Tencent/UnLua/blob/master/LICENSE.TXT)
-[![release](https://img.shields.io/github/v/release/Tencent/UnLua)](https://github.com/Tencent/UnLua/releases)
+[![release](https://img.shields.io/github/v/release/LanFeng97/UnLua-For-UE5.8-5.9)](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/releases/latest)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/Tencent/UnLua/pulls)
+
+## [插件下载 · v1.1.0](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/releases/tag/v1.1.0)
+
+**按项目的引擎版本只选一个 ZIP。** 两个源码包均含 UnLua、LuaProtobuf、LuaRapidjson 和 LuaSocket。
+
+| 项目版本 | 插件源码包 | 示例工程分支 |
+| --- | --- | --- |
+| **UE 5.8.x** | [UE5.8-UnLua-Plugins-v1.1.0-Source.zip](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/releases/download/v1.1.0/UE5.8-UnLua-Plugins-v1.1.0-Source.zip) | [`UE5.8`](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/tree/UE5.8) |
+| **UE 5.9.x** | [UE5.9-UnLua-Plugins-v1.1.0-Source.zip](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/releases/download/v1.1.0/UE5.9-UnLua-Plugins-v1.1.0-Source.zip) | [`UE5.9`](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/tree/UE5.9) |
+
+把压缩包内 `Plugins` 下的文件夹复制到项目的 `Plugins` 目录，再用对应版本的 UE 编译 Development Editor。具体步骤见包内的安装说明。
+
+GitHub 自动生成的 `Source code (zip)` 和 `Source code (tar.gz)` 是发布时的 `master` 仓库快照（UE 5.9）。只安装插件请使用上表链接。
 
 # Fork
 本仓库fork from Tencent/UnLua(https://github.com/Tencent/UnLua/pulls)      
 于2026年9月3日对源仓库master分支fork并完成UE5.8适配，于2026年11月13日继续完成UE5.9适配。
-
-兼容分支与Release：
-- `UE5.8`分支对应`UE5.8_v1.0`Release，保留UE5.8适配代码。
-- `UE5.9`分支对应`UE5.9_v1.0`Release，包含UE5.8适配及UE5.9兼容修改。
-- `master`默认包含最新UE5.9适配，避免使用者遗漏分支切换。
 
 源插件基于UnLua 2.3.6。将其直接用于较新引擎时会出现UBT、UHT或C++编译错误，导致Development Editor无法构建或启动。
 
@@ -51,7 +59,7 @@ Build.bat KB5p8Editor Win64 Development验证通过。
 
 ## TPSProject 运行验证
 
-本分支的示例工程关联 UE 5.9。修改后的代码在 Win64 Development 下验证，使用对应分支的源码即可复测。旧版 Release 不包含本次修复。
+本分支的示例工程关联 UE 5.9。修改后的代码在 Win64 Development 下验证，使用对应分支的源码即可复测。
 
 在仓库根目录打开 PowerShell，把 `$UE` 改为本机引擎安装目录。
 
