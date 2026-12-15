@@ -4,14 +4,14 @@
 [![release](https://img.shields.io/github/v/release/LanFeng97/UnLua-For-UE5.8-5.9)](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/releases/latest)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/Tencent/UnLua/pulls)
 
-## [插件下载 · v1.1.0](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/releases/tag/v1.1.0)
+## [插件下载 · v1.1.0](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/releases/tag/UE5.8-5.9_v1.1.0)
 
 **按项目的引擎版本只选一个 ZIP。** 两个源码包均含 UnLua、LuaProtobuf、LuaRapidjson 和 LuaSocket。
 
 | 项目版本 | 插件源码包 | 示例工程分支 |
 | --- | --- | --- |
-| **UE 5.8.x** | [UE5.8-UnLua-Plugins-v1.1.0-Source.zip](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/releases/download/v1.1.0/UE5.8-UnLua-Plugins-v1.1.0-Source.zip) | [`UE5.8`](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/tree/UE5.8) |
-| **UE 5.9.x** | [UE5.9-UnLua-Plugins-v1.1.0-Source.zip](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/releases/download/v1.1.0/UE5.9-UnLua-Plugins-v1.1.0-Source.zip) | [`UE5.9`](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/tree/UE5.9) |
+| **UE 5.8.x** | [UE5.8-UnLua-Plugins-v1.1.0-Source.zip](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/releases/download/UE5.8-5.9_v1.1.0/UE5.8-UnLua-Plugins-v1.1.0-Source.zip) | [`UE5.8`](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/tree/UE5.8) |
+| **UE 5.9.x** | [UE5.9-UnLua-Plugins-v1.1.0-Source.zip](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/releases/download/UE5.8-5.9_v1.1.0/UE5.9-UnLua-Plugins-v1.1.0-Source.zip) | [`UE5.9`](https://github.com/LanFeng97/UnLua-For-UE5.8-5.9/tree/UE5.9) |
 
 把压缩包内 `Plugins` 下的文件夹复制到项目的 `Plugins` 目录，再用对应版本的 UE 编译 Development Editor。具体步骤见包内的安装说明。
 
