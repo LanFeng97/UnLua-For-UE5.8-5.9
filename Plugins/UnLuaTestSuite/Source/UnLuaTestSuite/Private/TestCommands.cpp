@@ -130,10 +130,9 @@ namespace UnLuaTestSuite
     bool FEndPlayMapCommand::Update()
     {
 #if WITH_EDITOR
-#if ENGINE_MAJOR_VERSION < 5
+        // End PIE before the next test starts its own Lua environment and settings.
         if (GEditor && GEditor->PlayWorld)
             GEditor->EndPlayMap();
-#endif
 #endif
         return true;
     }

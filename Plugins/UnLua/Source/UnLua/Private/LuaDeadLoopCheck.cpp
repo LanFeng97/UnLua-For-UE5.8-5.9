@@ -13,8 +13,7 @@
 // See the License for the specific language governing permissions and limitations under the License.
 
 #include "LuaDeadLoopCheck.h"
-#include "HAL/RunnableThread.h"
-#include "UnLuaModule.h"
+#include "LuaEnv.h"
 
 namespace UnLua
 {
@@ -23,93 +22,42 @@ namespace UnLua
     FDeadLoopCheck::FDeadLoopCheck(FLuaEnv* Env)
         : Env(Env)
     {
-        Runner = new FRunner();
     }
 
     TUniquePtr<FDeadLoopCheck::FGuard> FDeadLoopCheck::MakeGuard()
     {
-        if (Timeout <= 0)
-            return TUniquePtr<FGuard>();
+        // Nested calls share the outer deadline. Leave debugger/profiler hooks alone.
+        if (Timeout <= 0 || Deadline != 0.0 || lua_gethook(Env->GetMainState()))
+            return nullptr;
         return MakeUnique<FGuard>(this);
-    }
-
-    FDeadLoopCheck::FRunner::FRunner()
-        : bRunning(true),
-          GuardCounter(0),
-          TimeoutCounter(0),
-          TimeoutGuard(nullptr)
-    {
-        Thread = FRunnableThread::Create(this, TEXT("LuaDeadLoopCheck"), 0, TPri_BelowNormal);
-    }
-
-    uint32 FDeadLoopCheck::FRunner::Run()
-    {
-        while (bRunning)
-        {
-            FPlatformProcess::Sleep(1.0f);
-            if (GuardCounter.GetValue() == 0)
-                continue;
-
-            TimeoutCounter.Increment();
-            if (TimeoutCounter.GetValue() < Timeout)
-                continue;
-
-            const auto Guard = TimeoutGuard.load();
-            if (Guard)
-            {
-                TimeoutGuard.store(nullptr);
-                Guard->SetTimeout();
-            }
-        }
-        return 0;
-    }
-
-    void FDeadLoopCheck::FRunner::Stop()
-    {
-        bRunning = false;
-        TimeoutGuard.store(nullptr);
-    }
-
-    void FDeadLoopCheck::FRunner::Exit()
-    {
-        delete this;
-    }
-
-    void FDeadLoopCheck::FRunner::GuardEnter(FGuard* Guard)
-    {
-        if (GuardCounter.Increment() > 1)
-            return;
-        TimeoutCounter.Set(0);
-        TimeoutGuard.store(Guard);
-    }
-
-    void FDeadLoopCheck::FRunner::GuardLeave()
-    {
-        GuardCounter.Decrement();
     }
 
     FDeadLoopCheck::FGuard::FGuard(FDeadLoopCheck* Owner)
         : Owner(Owner)
     {
-        Owner->Runner->GuardEnter(this);
+        // Check on the VM thread, without a worker retaining a guard past its lifetime.
+        Owner->Deadline = FPlatformTime::Seconds() + Timeout;
+        lua_sethook(Owner->Env->GetMainState(), CheckTimeout, LUA_MASKCOUNT, 10000);
     }
 
     FDeadLoopCheck::FGuard::~FGuard()
     {
-        Owner->Runner->GuardLeave();
+        lua_State* L = Owner->Env->GetMainState();
+        if (lua_gethook(L) == CheckTimeout)
+            lua_sethook(L, nullptr, 0, 0);
+        Owner->Deadline = 0.0;
     }
 
-    void FDeadLoopCheck::FGuard::SetTimeout()
+    void FDeadLoopCheck::FGuard::CheckTimeout(lua_State* L, lua_Debug* ar)
     {
-        const auto L = Owner->Env->GetMainState();
-        const auto Hook = lua_gethook(L);
-        if (Hook == nullptr)
-            lua_sethook(L, OnLuaLineEvent, LUA_MASKLINE, 0);
-    }
+        // Coroutines can inherit a hook and run again after its guard has ended.
+        const auto* Env = FLuaEnv::FindEnv(L);
+        const double Deadline = Env ? Env->GetDeadLoopCheck()->Deadline : 0.0;
+        if (Deadline != 0.0 && FPlatformTime::Seconds() < Deadline)
+            return;
 
-    void FDeadLoopCheck::FGuard::OnLuaLineEvent(lua_State* L, lua_Debug* ar)
-    {
         lua_sethook(L, nullptr, 0, 0);
-        luaL_error(L, "lua script exec timeout");
+        if (Deadline != 0.0)
+            luaL_error(L, "lua script exec timeout");
     }
 }

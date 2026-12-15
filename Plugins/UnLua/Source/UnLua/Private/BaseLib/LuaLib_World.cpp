@@ -16,6 +16,27 @@
 #include "LuaCore.h"
 #include "LuaDynamicBinding.h"
 #include "Engine/World.h"
+#include "LuaEnv.h"
+#include "LuaFunction.h"
+
+static void PrepareLuaActorTick(lua_State* L, FActorSpawnParameters& Params)
+{
+#if ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION >= 8
+    // UE can omit tick for a Blueprint without an Event Tick graph. Lua binds before
+    // defaults are copied, so restore the capability on the instance after construction.
+    Params.CustomPreSpawnInitialization = [L, Previous = MoveTemp(Params.CustomPreSpawnInitialization)](AActor* Actor)
+    {
+        if (!Actor->CanEverTick() && Actor->GetClass()->HasAnyClassFlags(CLASS_CompiledFromBlueprint)
+            && UnLua::FLuaEnv::FindEnvChecked(L).GetObjectRegistry()->IsBound(Actor)
+            && ULuaFunction::Get(Actor->FindFunction(TEXT("ReceiveTick"))))
+        {
+            Actor->PrimaryActorTick.bCanEverTick = true;
+        }
+        if (Previous)
+            Previous(Actor);
+    };
+#endif
+}
 
 /**
  * Spawn an actor.
@@ -100,6 +121,7 @@ static int32 UWorld_SpawnActor(lua_State* L)
             TableRef = luaL_ref(L, LUA_REGISTRYINDEX);
         }
         FScopedLuaDynamicBinding Binding(L, Class, UTF8_TO_TCHAR(ModuleName), TableRef);
+        PrepareLuaActorTick(L, SpawnParameters);
         AActor* NewActor = World->SpawnActor(Class, &Transform, SpawnParameters);
         UnLua::PushUObject(L, NewActor);
     }
@@ -154,6 +176,7 @@ static int32 UWorld_SpawnActorEx(lua_State* L)
             }
         }
         FScopedLuaDynamicBinding Binding(L, Class, UTF8_TO_TCHAR(ModuleName), TableRef);
+        PrepareLuaActorTick(L, SpawnParameters);
         AActor* NewActor = World->SpawnActor(Class, &Transform, SpawnParameters);
         UnLua::PushUObject(L, NewActor);
     }

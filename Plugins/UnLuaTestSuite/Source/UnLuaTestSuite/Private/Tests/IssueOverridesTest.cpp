@@ -48,6 +48,7 @@ BEGIN_TESTSUITE(FIssueOverridesTest, TEXT("UnLua.Regression.IssueOverrides è¦†å†
             UnLua::RunChunk(L, "return G_IssueObject:GetConfig()");
             const auto Result2 = (int32)lua_tointeger(L, -1);
             TestEqual(TEXT("Result2"), Result2, 1);
+            Obj->RemoveFromRoot();
 
             return true;
             }));
